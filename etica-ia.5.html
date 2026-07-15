@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ética en el uso de la Inteligencia Artificial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --void:#05070d;
+    --panel:#0b1020;
+    --panel-2:#0f1730;
+    --line:#1c2542;
+    --cyan:#00e5ff;
+    --violet:#a855f7;
+    --green:#39ff9e;
+    --amber:#ffb020;
+    --text:#e9edf7;
+    --muted:#8993b3;
+    --mono:'JetBrains Mono', monospace;
+    --display:'Space Grotesk', sans-serif;
+    --body:'Inter', sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--void);
+    color:var(--text);
+    font-family:var(--body);
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  ::selection{ background:var(--violet); color:#05070d; }
+
+  a{color:inherit; text-decoration:none;}
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:0.72rem;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--cyan);
+    display:flex; align-items:center; gap:.6rem;
+    margin-bottom:1rem;
+  }
+  .eyebrow::before{
+    content:'';
+    width:22px; height:1px;
+    background:linear-gradient(90deg,var(--cyan),transparent);
+  }
+  h1,h2,h3,h4{ font-family:var(--display); font-weight:600; letter-spacing:-0.01em; }
+  .section{ padding:6.5rem 6vw; position:relative; }
+  @media (max-width:780px){ .section{ padding:4.5rem 6vw; } }
+  .section-head{ max-width:640px; margin-bottom:3rem; }
+  .section-head h2{ font-size:clamp(1.9rem,3.4vw,2.7rem); margin-bottom:1rem; }
+  .section-head p{ color:var(--muted); font-size:1.02rem; }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:1.1rem 6vw;
+    background:rgba(5,7,13,.55);
+    backdrop-filter:blur(14px) saturate(140%);
+    border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  .brand{ display:flex; align-items:center; gap:.6rem; font-family:var(--mono); font-size:.85rem; }
+  .brand .dot{ width:9px; height:9px; border-radius:50%; background:var(--green); box-shadow:0 0 12px var(--green); animation:blink 2.4s infinite; }
+  @keyframes blink{ 0%,100%{opacity:1;} 50%{opacity:.35;} }
+  .navlinks{ display:flex; gap:2.1rem; font-size:.86rem; color:var(--muted); }
+  .navlinks a{ transition:color .2s; }
+  .navlinks a:hover{ color:var(--cyan); }
+  .navlinks{ display:none; }
+  @media (min-width:900px){ .navlinks{ display:flex; } }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    min-height:100vh;
+    display:flex; flex-direction:column; justify-content:center;
+    position:relative;
+    padding:8rem 6vw 5rem;
+    background:
+      radial-gradient(ellipse 90% 60% at 15% 0%, rgba(0,229,255,.16), transparent 60%),
+      radial-gradient(ellipse 80% 60% at 90% 20%, rgba(168,85,247,.18), transparent 60%),
+      linear-gradient(180deg,#05070d 0%, #070b18 60%, #0a1122 100%);
+    overflow:hidden;
+  }
+  .hero canvas#net{ position:absolute; inset:0; width:100%; height:100%; opacity:.55; }
+  .hero-inner{ position:relative; z-index:2; max-width:980px; }
+  .hero .eyebrow{ font-size:.78rem; }
+  .hero h1{
+    font-size:clamp(2.4rem,6vw,4.6rem);
+    line-height:1.05;
+    background:linear-gradient(100deg,#fff 10%, var(--cyan) 45%, var(--violet) 80%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    margin-bottom:1.4rem;
+  }
+  .hero .subtitle{
+    font-size:clamp(1.05rem,1.6vw,1.35rem);
+    color:var(--muted);
+    max-width:640px;
+    margin-bottom:3rem;
+  }
+  .hero .subtitle strong{ color:var(--text); font-weight:600; }
+
+  .team-card{
+    display:flex; flex-wrap:wrap; gap:0;
+    background:linear-gradient(160deg, rgba(15,23,48,.85), rgba(11,16,32,.85));
+    border:1px solid var(--line);
+    border-radius:16px;
+    overflow:hidden;
+    max-width:820px;
+    box-shadow:0 0 0 1px rgba(0,229,255,.05), 0 30px 60px -30px rgba(0,0,0,.7);
+  }
+  .team-meta{
+    padding:1.6rem 1.9rem;
+    border-bottom:1px solid var(--line);
+    display:flex; flex-wrap:wrap; gap:1.2rem 2.4rem;
+    width:100%;
+  }
+  .team-meta div .eyebrow{ margin-bottom:.3rem; }
+  .team-meta div p{ font-family:var(--display); font-size:1rem; }
+  .team-names{ width:100%; padding:1.4rem 1.9rem; display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:.9rem 1.5rem; }
+  .team-names .member{
+    font-family:var(--mono); font-size:.92rem; color:var(--text);
+    display:flex; align-items:center; gap:.6rem;
+  }
+  .team-names .member::before{ content:'▹'; color:var(--green); }
+
+  /* ---------- signature divider: neural pulse ---------- */
+  .pulse-divider{ width:100%; padding:0 6vw; }
+  .pulse-divider svg{ width:100%; height:auto; display:block; }
+  .pulse-line{ stroke:var(--line); stroke-width:1.4; fill:none; }
+  .pulse-node{ fill:var(--panel-2); stroke:var(--cyan); stroke-width:1.4; }
+  .pulse-dot{
+    fill:var(--cyan);
+    filter:drop-shadow(0 0 6px var(--cyan));
+    offset-path:path('M0,30 C 150,30 150,30 300,30 S 450,30 600,30 S 750,30 900,30 S 1050,30 1200,30');
+    animation:travel 6s linear infinite;
+  }
+  @keyframes travel{ 0%{ offset-distance:0%; } 100%{ offset-distance:100%; } }
+  .pulse-label{ font-family:var(--mono); font-size:.68rem; fill:var(--muted); letter-spacing:.08em; text-transform:uppercase; }
+
+  @media (prefers-reduced-motion: reduce){
+    .pulse-dot, .brand .dot, .hero canvas#net{ animation:none !important; }
+  }
+
+  /* ---------- PHOTOS ---------- */
+  .hero-photo{
+    margin-top:2.4rem;
+    max-width:820px;
+    border-radius:16px;
+    overflow:hidden;
+    border:1px solid var(--line);
+    box-shadow:0 30px 60px -30px rgba(0,0,0,.75), 0 0 0 1px rgba(0,229,255,.05);
+    position:relative;
+  }
+  .hero-photo img{ width:100%; height:100%; object-fit:cover; display:block; aspect-ratio:16/6.2; }
+  .hero-photo::after{
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(5,7,13,0) 40%, rgba(5,7,13,.55) 100%);
+  }
+  .hero-photo .cap{
+    position:absolute; left:0; right:0; bottom:0; z-index:1;
+    padding:.9rem 1.3rem;
+    font-family:var(--mono); font-size:.7rem; color:var(--muted);
+    letter-spacing:.05em;
+  }
+  .section-photo{
+    width:100%; border-radius:16px; overflow:hidden;
+    border:1px solid var(--line); margin-bottom:2.4rem;
+    box-shadow:0 20px 50px -30px rgba(0,0,0,.7);
+  }
+  .section-photo img{ width:100%; height:100%; object-fit:cover; display:block; aspect-ratio:16/5; }
+  .fact-photo{
+    width:calc(100% + 3.6rem); margin:-1.8rem -1.8rem .9rem;
+    border-radius:16px 16px 0 0; overflow:hidden;
+  }
+  .fact-photo img{ width:100%; height:130px; object-fit:cover; display:block; filter:saturate(1.1) brightness(.9); }
+
+  /* ---------- ETICA section ---------- */
+  .dilemmas{
+    display:grid; gap:1.4rem;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  }
+  .dilemma-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:1.7rem;
+    position:relative;
+    transition:transform .25s ease, border-color .25s ease;
+  }
+  .dilemma-card:hover{ transform:translateY(-4px); border-color:var(--cyan); }
+  .dilemma-card .tag{
+    font-family:var(--mono); font-size:.68rem; color:var(--violet);
+    letter-spacing:.1em; text-transform:uppercase; margin-bottom:.8rem; display:block;
+  }
+  .dilemma-card h3{ font-size:1.15rem; margin-bottom:.6rem; }
+  .dilemma-card p{ color:var(--muted); font-size:.93rem; }
+  .dilemma-card .bar{
+    position:absolute; left:0; top:0; bottom:0; width:3px; border-radius:14px 0 0 14px;
+    background:linear-gradient(180deg,var(--cyan),var(--violet));
+  }
+
+  /* ---------- UNESCO ---------- */
+  .unesco-wrap{
+    background:linear-gradient(135deg, rgba(0,229,255,.06), rgba(168,85,247,.08));
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:2.6rem;
+    position:relative;
+    overflow:hidden;
+  }
+  .unesco-wrap::after{
+    content:'UNESCO · 2021';
+    position:absolute; right:-1rem; bottom:-1.6rem;
+    font-family:var(--display); font-weight:700; font-size:6rem;
+    color:rgba(255,255,255,.03); white-space:nowrap; pointer-events:none;
+  }
+  .unesco-top{ display:flex; flex-wrap:wrap; gap:2rem; align-items:flex-start; margin-bottom:2.2rem; }
+  .unesco-badge{
+    font-family:var(--mono); font-size:.75rem; color:var(--green);
+    border:1px solid rgba(57,255,158,.4); padding:.35rem .8rem; border-radius:100px;
+    display:inline-flex; align-items:center; gap:.5rem; white-space:nowrap;
+  }
+  .unesco-badge::before{ content:'●'; font-size:.6rem; }
+  .principles{
+    display:grid; gap:1rem;
+    grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+    position:relative; z-index:1;
+  }
+  .principle{
+    background:rgba(5,7,13,.5);
+    border:1px solid var(--line);
+    border-radius:12px; padding:1.3rem;
+  }
+  .principle .num{ font-family:var(--mono); color:var(--cyan); font-size:.75rem; }
+  .principle h4{ font-size:1rem; margin:.4rem 0 .5rem; }
+  .principle p{ font-size:.87rem; color:var(--muted); }
+
+  /* ---------- DASHBOARD ---------- */
+  .dash-grid{
+    display:grid; gap:1.5rem;
+    grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+  }
+  .chart-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:1.6rem;
+  }
+  .chart-card .chead{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:1rem; gap:1rem; }
+  .chart-card h3{ font-size:1.05rem; }
+  .chart-card .chead .metric{ font-family:var(--mono); font-size:1.4rem; color:var(--cyan); text-align:right; }
+  .chart-card .chead .metric span{ display:block; font-size:.63rem; color:var(--muted); letter-spacing:.06em; text-transform:uppercase; }
+  .bars{ display:flex; flex-direction:column; gap:.7rem; padding:.2rem 0; }
+  .bar-row{ display:grid; grid-template-columns:112px 1fr 44px; align-items:center; gap:.7rem; }
+  .bar-label{ font-size:.74rem; color:var(--text); line-height:1.25; }
+  .bar-track{ background:rgba(255,255,255,.07); border-radius:100px; height:9px; overflow:hidden; }
+  .bar-fill{ height:100%; border-radius:100px; }
+  .bar-value{ font-family:var(--mono); font-size:.72rem; color:var(--muted); text-align:right; }
+  .chart-photo{
+    width:calc(100% + 3.2rem); margin:-1.6rem -1.6rem 1.2rem;
+    border-radius:16px 16px 0 0; overflow:hidden;
+  }
+  .chart-photo img{ width:100%; height:120px; object-fit:cover; display:block; filter:saturate(1.05) brightness(.85); }
+  .chart-card .insight{ font-size:.85rem; color:var(--muted); line-height:1.55; margin-top:.6rem; }
+  .chart-card .source{ font-family:var(--mono); font-size:.68rem; color:var(--muted); margin-top:.9rem; }
+  .dash-note{
+    margin-top:1.5rem; font-size:.85rem; color:var(--muted);
+    border-left:2px solid var(--amber); padding-left:1rem;
+  }
+
+  /* ---------- DATOS CURIOSOS ---------- */
+  .facts-grid{
+    display:grid; gap:1.4rem;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  }
+  .fact-card{
+    background:linear-gradient(160deg, var(--panel-2), var(--panel));
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:1.8rem;
+    position:relative;
+    min-height:230px;
+    display:flex; flex-direction:column; justify-content:space-between;
+    transition:transform .25s ease;
+  }
+  .fact-card:hover{ transform:translateY(-6px) rotate(-.3deg); }
+  .fact-card .icon{ font-size:1.8rem; }
+  .fact-card .year{ font-family:var(--mono); color:var(--amber); font-size:.8rem; margin-top:1rem; }
+  .fact-card h3{ font-size:1.05rem; margin:.35rem 0 .6rem; }
+  .fact-card p{ font-size:.87rem; color:var(--muted); }
+
+  /* ---------- BIBLIOGRAFIA ---------- */
+  .biblio-list{ display:flex; flex-direction:column; gap:1.1rem; max-width:880px; }
+  .biblio-item{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-left:2px solid var(--cyan);
+    border-radius:0 10px 10px 0;
+    padding:1.1rem 1.4rem;
+    font-size:.92rem; color:var(--text);
+  }
+  .biblio-item .doi{ display:block; margin-top:.4rem; font-family:var(--mono); font-size:.78rem; color:var(--muted); }
+
+  footer{
+    padding:3rem 6vw; text-align:center; color:var(--muted); font-size:.85rem;
+    border-top:1px solid var(--line);
+    font-family:var(--mono);
+  }
+  footer .dot{ color:var(--green); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand"><span class="dot"></span>ETHICS.AI // UTI</div>
+  <div class="navlinks">
+    <a href="#etica">Ética</a>
+    <a href="#unesco">UNESCO</a>
+    <a href="#dashboard">Dashboard</a>
+    <a href="#curiosos">Datos curiosos</a>
+    <a href="#biblio">Referencias</a>
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <canvas id="net"></canvas>
+  <div class="hero-inner">
+    <div class="eyebrow">Proyecto académico · Mecatrónica</div>
+    <h1>Ética en el uso de la<br>Inteligencia Artificial</h1>
+    <p class="subtitle">Cada línea de código que automatiza una decisión también automatiza un <strong>juicio de valor</strong>. Este sitio explora los dilemas, los marcos normativos y los datos detrás del uso responsable de la IA.</p>
+
+    <div class="hero-photo">
+      <img src="https://images.unsplash.com/photo-1694903089438-bf28d4697d9a?auto=format&fit=crop&w=1600&q=80" alt="Mano robótica y mano humana acercándose, símbolo de la relación entre humanidad e inteligencia artificial">
+      <span class="cap">Humanidad + máquina — el punto de tensión donde nace la ética de la IA</span>
+    </div>
+
+    <div class="team-card">
+      <div class="team-meta">
+        <div>
+          <span class="eyebrow" style="margin-bottom:.2rem;">Carrera</span>
+          <p>Ingeniería Mecatrónica/Industrial</p>
+        </div>
+        <div>
+          <span class="eyebrow" style="margin-bottom:.2rem;">Universidad</span>
+          <p>Universidad Tecnológica Indoamérica</p>
+        </div>
+        <div>
+          <span class="eyebrow" style="margin-bottom:.2rem;">Sede</span>
+          <p>Ambato/Tungurahua/Ecuador</p>
+        </div>
+      </div>
+      <div class="team-names" style="padding-bottom:0; padding-top:1.4rem;">
+        <span class="eyebrow" style="width:100%; margin-bottom:.2rem;">Autor/es</span>
+      </div>
+      <div class="team-names" style="padding-top:0;">
+        <div class="member">Matías Yanchapanta</div>
+        <div class="member">Jeremy Azogue</div>
+        <div class="member">Luis Chanaguano</div>
+      </div>
+      <div class="team-names" style="border-top:1px solid var(--line); padding-top:1.1rem;">
+        <div>
+          <span class="eyebrow" style="margin-bottom:.3rem;">Docente</span>
+          <div class="member" style="margin-top:.2rem;">Ing. Mgtr. Cielo Miranda</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- divider -->
+<div class="pulse-divider">
+  <svg viewBox="0 0 1200 60" preserveAspectRatio="none">
+    <path class="pulse-line" d="M0,30 C 150,30 150,30 300,30 S 450,30 600,30 S 750,30 900,30 S 1050,30 1200,30"/>
+    <circle class="pulse-node" cx="150" cy="30" r="4"/>
+    <circle class="pulse-node" cx="450" cy="30" r="4"/>
+    <circle class="pulse-node" cx="750" cy="30" r="4"/>
+    <circle class="pulse-node" cx="1050" cy="30" r="4"/>
+    <text class="pulse-label" x="150" y="18" text-anchor="middle">Dato</text>
+    <text class="pulse-label" x="450" y="18" text-anchor="middle">Algoritmo</text>
+    <text class="pulse-label" x="750" y="18" text-anchor="middle">Decisión</text>
+    <text class="pulse-label" x="1050" y="18" text-anchor="middle">Impacto humano</text>
+    <circle class="pulse-dot" r="5"/>
+  </svg>
+</div>
+
+<!-- ================= ETICA ================= -->
+<section class="section" id="etica">
+  <div class="section-head">
+    <div class="eyebrow">01 · Fundamentos</div>
+    <h2>Los dilemas éticos de la IA actual</h2>
+    <p>La inteligencia artificial no es neutral: hereda los datos con los que se entrena y las prioridades de quien la diseña. Estos son los frentes donde la ética entra en tensión directa con la técnica.</p>
+  </div>
+
+  <div class="section-photo">
+    <img src="https://images.unsplash.com/photo-1677442135732-00cab8f454e1?auto=format&fit=crop&w=1600&q=80" alt="Silueta de una persona con un circuito impreso superpuesto, representando la mente humana y el procesamiento algorítmico">
+  </div>
+
+  <div class="dilemmas">
+    <div class="dilemma-card">
+      <div class="bar"></div>
+      <span class="tag">Sesgo algorítmico</span>
+      <h3>Discriminación heredada de los datos</h3>
+      <p>Cuando un modelo se entrena con datos históricos desiguales, reproduce y amplifica esas desigualdades en decisiones de crédito, contratación o justicia penal.</p>
+    </div>
+    <div class="dilemma-card">
+      <div class="bar"></div>
+      <span class="tag">Privacidad</span>
+      <h3>Vigilancia y consentimiento</h3>
+      <p>Los sistemas de IA recolectan y cruzan datos personales a una escala que supera la capacidad real de las personas para entender o controlar su uso.</p>
+    </div>
+    <div class="dilemma-card">
+      <div class="bar"></div>
+      <span class="tag">Transparencia</span>
+      <h3>La caja negra algorítmica</h3>
+      <p>Muchos modelos de aprendizaje profundo son difíciles de explicar incluso para sus creadores, lo que dificulta auditar por qué se tomó una decisión.</p>
+    </div>
+    <div class="dilemma-card">
+      <div class="bar"></div>
+      <span class="tag">Trabajo</span>
+      <h3>Automatización y desplazamiento laboral</h3>
+      <p>La sustitución de tareas cognitivas plantea preguntas sobre reentrenamiento, redistribución de la riqueza generada y nuevas formas de empleo.</p>
+    </div>
+    <div class="dilemma-card">
+      <div class="bar"></div>
+      <span class="tag">Responsabilidad</span>
+      <h3>¿Quién responde por el error?</h3>
+      <p>Cuando un sistema autónomo falla —un vehículo, un diagnóstico médico, una decisión judicial— la cadena de responsabilidad entre desarrollador, empresa y usuario es difusa.</p>
+    </div>
+    <div class="dilemma-card">
+      <div class="bar"></div>
+      <span class="tag">Desinformación</span>
+      <h3>Contenido sintético y manipulación</h3>
+      <p>La IA generativa facilita la creación masiva de texto, imagen y voz falsos, erosionando la confianza en la información que circula en línea.</p>
+    </div>
+  </div>
+</section>
+
+<div class="pulse-divider">
+  <svg viewBox="0 0 1200 40" preserveAspectRatio="none">
+    <path class="pulse-line" d="M0,20 L1200,20"/>
+  </svg>
+</div>
+
+<!-- ================= UNESCO ================= -->
+<section class="section" id="unesco">
+  <div class="section-head">
+    <div class="eyebrow">02 · Marco normativo</div>
+    <h2>Principios de la UNESCO sobre la ética de la IA</h2>
+  </div>
+
+  <div class="unesco-wrap">
+    <div class="unesco-top">
+      <span class="unesco-badge">Adoptada en noviembre de 2021</span>
+      <p style="max-width:640px; color:var(--muted); font-size:.95rem;">
+        La <em>Recomendación sobre la Ética de la Inteligencia Artificial</em> es el primer instrumento normativo mundial sobre el tema, adoptado por los 194 Estados miembros de la UNESCO. Sitúa a los derechos humanos, la dignidad humana y la sostenibilidad ambiental como pilares centrales, y exige la supervisión humana en todo el ciclo de vida de un sistema de IA.
+      </p>
+    </div>
+
+    <div class="principles">
+      <div class="principle">
+        <span class="num">P.01</span>
+        <h4>Proporcionalidad y no maleficencia</h4>
+        <p>El uso de la IA no debe exceder lo necesario para alcanzar un fin legítimo, evitando daños previsibles.</p>
+      </div>
+      <div class="principle">
+        <span class="num">P.02</span>
+        <h4>Seguridad y protección</h4>
+        <p>Se deben evitar riesgos de seguridad no deseados y vulnerabilidades ante ataques a lo largo del ciclo de vida del sistema.</p>
+      </div>
+      <div class="principle">
+        <span class="num">P.03</span>
+        <h4>Equidad y no discriminación</h4>
+        <p>Los actores de IA deben promover la justicia social y garantizar que los beneficios sean accesibles para todas las personas.</p>
+      </div>
+      <div class="principle">
+        <span class="num">P.04</span>
+        <h4>Sostenibilidad</h4>
+        <p>Evaluar el impacto de la IA en el desarrollo sostenible, incluyendo su huella ambiental y energética.</p>
+      </div>
+      <div class="principle">
+        <span class="num">P.05</span>
+        <h4>Derecho a la privacidad</h4>
+        <p>Marcos adecuados de protección de datos y gobernanza de la información personal durante todo el proceso.</p>
+      </div>
+      <div class="principle">
+        <span class="num">P.06</span>
+        <h4>Supervisión y determinación humanas</h4>
+        <p>Los sistemas de IA no deben sustituir la responsabilidad humana final en decisiones que afectan vidas.</p>
+      </div>
+      <div class="principle">
+        <span class="num">P.07</span>
+        <h4>Transparencia y explicabilidad</h4>
+        <p>Las decisiones automatizadas deben poder explicarse a quienes se ven afectados por ellas.</p>
+      </div>
+      <div class="principle">
+        <span class="num">P.08</span>
+        <h4>Responsabilidad</h4>
+        <p>Deben existir mecanismos de auditoría, diligencia debida y vías de reparación ante impactos negativos.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="pulse-divider">
+  <svg viewBox="0 0 1200 40" preserveAspectRatio="none">
+    <path class="pulse-line" d="M0,20 L1200,20"/>
+  </svg>
+</div>
+
+<!-- ================= DASHBOARD ================= -->
+<section class="section" id="dashboard">
+  <div class="section-head">
+    <div class="eyebrow">03 · Panel de datos</div>
+    <h2>La IA en cifras: adopción, empleo y uso ético</h2>
+    <p>Datos reales y estimaciones basadas en fuentes como el Stanford AI Index y el estudio global de KPMG / Universidad de Melbourne sobre confianza en la IA.</p>
+  </div>
+
+  <div class="dash-grid">
+    <div class="chart-card">
+      <div class="chart-photo">
+        <img src="https://images.unsplash.com/photo-1684610529682-553625a1ffed?auto=format&fit=crop&w=800&q=80" alt="Esfera de red digital con múltiples líneas de conexión, representando la adopción global de la IA">
+      </div>
+      <div class="chead">
+        <h3>Adopción de IA por región</h3>
+        <div class="metric">88%<span>adopción organizacional global 2025</span></div>
+      </div>
+      <div class="bars">
+        <div class="bar-row"><span class="bar-label">EAU</span><div class="bar-track"><div class="bar-fill" style="width:91%; background:linear-gradient(90deg,#00e5ff,#0d5a66);"></div></div><span class="bar-value">64%</span></div>
+        <div class="bar-row"><span class="bar-label">Singapur</span><div class="bar-track"><div class="bar-fill" style="width:87%; background:linear-gradient(90deg,#00e5ff,#0d5a66);"></div></div><span class="bar-value">61%</span></div>
+        <div class="bar-row"><span class="bar-label">Europa</span><div class="bar-track"><div class="bar-fill" style="width:79%; background:linear-gradient(90deg,#00e5ff,#0d5a66);"></div></div><span class="bar-value">55%</span></div>
+        <div class="bar-row"><span class="bar-label">China</span><div class="bar-track"><div class="bar-fill" style="width:71%; background:linear-gradient(90deg,#00e5ff,#0d5a66);"></div></div><span class="bar-value">50%</span></div>
+        <div class="bar-row"><span class="bar-label">Asia-Pac.</span><div class="bar-track"><div class="bar-fill" style="width:66%; background:linear-gradient(90deg,#00e5ff,#0d5a66);"></div></div><span class="bar-value">46%</span></div>
+        <div class="bar-row"><span class="bar-label">Latinoamérica</span><div class="bar-track"><div class="bar-fill" style="width:49%; background:linear-gradient(90deg,#00e5ff,#0d5a66);"></div></div><span class="bar-value">34%</span></div>
+        <div class="bar-row"><span class="bar-label">EE. UU.</span><div class="bar-track"><div class="bar-fill" style="width:40%; background:linear-gradient(90deg,#00e5ff,#0d5a66);"></div></div><span class="bar-value">28.3%</span></div>
+      </div>
+      <p class="insight">La adopción organizacional promedio ya supera el 88% a nivel global, pero el ritmo varía muchísimo según el país. Singapur y los EAU lideran con más del 60%, mientras que economías grandes como EE. UU. quedan rezagadas (28.3%), lo que sugiere que el tamaño del mercado no garantiza velocidad de adopción.</p>
+      <p class="source">Fuente: Stanford HAI, AI Index Report 2026 (adopción por país/región).</p>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-photo">
+        <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80" alt="Grupo de personas trabajando juntas con laptops en una oficina, representando el impacto de la IA en el empleo">
+      </div>
+      <div class="chead">
+        <h3>Impacto laboral por función</h3>
+        <div class="metric">-20%<span>empleo dev. junior (22–25 años)</span></div>
+      </div>
+      <div class="bars">
+        <div class="bar-row"><span class="bar-label">Producción de marketing</span><div class="bar-track"><div class="bar-fill" style="width:83%; background:#a855f7;"></div></div><span class="bar-value">50%</span></div>
+        <div class="bar-row"><span class="bar-label">Desarrollo de software</span><div class="bar-track"><div class="bar-fill" style="width:43%; background:#a855f7;"></div></div><span class="bar-value">26%</span></div>
+        <div class="bar-row"><span class="bar-label">Atención al cliente</span><div class="bar-track"><div class="bar-fill" style="width:25%; background:#a855f7;"></div></div><span class="bar-value">15%</span></div>
+        <div class="bar-row"><span class="bar-label">Razonamiento complejo</span><div class="bar-track"><div class="bar-fill" style="width:10%; background:#a855f7;"></div></div><span class="bar-value">6%</span></div>
+      </div>
+      <p class="insight">Las ganancias de productividad no se reparten igual entre funciones: marketing y desarrollo de software concentran las mayores mejoras, mientras que las tareas de razonamiento complejo apenas se benefician. En paralelo, el empleo junior en desarrollo (22–25 años) cayó casi 20%, evidenciando que la IA sustituye primero las tareas de entrada.</p>
+      <p class="source">Fuente: Stanford HAI, AI Index Report 2026, capítulo de Economía.</p>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-photo">
+        <img src="https://images.unsplash.com/photo-1694903110330-cc64b7e1d21d?auto=format&fit=crop&w=800&q=80" alt="Dos manos acercándose, representando la confianza entre las personas y la inteligencia artificial en el trabajo">
+      </div>
+      <div class="chead">
+        <h3>Uso ético vs. no ético en el trabajo</h3>
+        <div class="metric">44%<span>usa la IA de forma indebida (EE. UU.)</span></div>
+      </div>
+      <div class="bars">
+        <div class="bar-row"><span class="bar-label">Usa la IA sin verificar resultados</span><div class="bar-track"><div class="bar-fill" style="width:83%; background:#ffb020;"></div></div><span class="bar-value">58%</span></div>
+        <div class="bar-row"><span class="bar-label">Cometió errores por confiar en la IA</span><div class="bar-track"><div class="bar-fill" style="width:81%; background:#ff4d6d;"></div></div><span class="bar-value">57%</span></div>
+        <div class="bar-row"><span class="bar-label">Presenta contenido de IA como propio</span><div class="bar-track"><div class="bar-fill" style="width:71%; background:#a855f7;"></div></div><span class="bar-value">50%</span></div>
+        <div class="bar-row"><span class="bar-label">Uso indebido de la IA en el trabajo</span><div class="bar-track"><div class="bar-fill" style="width:63%; background:#39ff9e;"></div></div><span class="bar-value">44%</span></div>
+      </div>
+      <p class="insight">La brecha entre adopción y uso responsable es notoria: más de la mitad de los empleados confía en resultados de IA sin verificarlos o comete errores por depender de ella, y 1 de cada 2 ha presentado contenido generado por IA como propio, sin que exista todavía una cultura sólida de transparencia al respecto.</p>
+      <p class="source">Fuente: Gillespie et al. / KPMG &amp; Universidad de Melbourne (2025), muestra EE. UU.</p>
+    </div>
+  </div>
+
+  <p class="dash-note">Los datos de adopción y empleo corresponden a mediciones reportadas por Stanford HAI, AI Index Report 2026; los indicadores de uso ético/no ético en el trabajo provienen del snapshot de EE. UU. de la encuesta global de KPMG / Universidad de Melbourne (2025, n≈48 000 personas en 47 países).</p>
+</section>
+
+<div class="pulse-divider">
+  <svg viewBox="0 0 1200 40" preserveAspectRatio="none">
+    <path class="pulse-line" d="M0,20 L1200,20"/>
+  </svg>
+</div>
+
+<!-- ================= DATOS CURIOSOS ================= -->
+<section class="section" id="curiosos">
+  <div class="section-head">
+    <div class="eyebrow">04 · Historia y potencial</div>
+    <h2>Datos curiosos sobre la Inteligencia Artificial</h2>
+  </div>
+
+  <div class="facts-grid">
+    <div class="fact-card">
+      <div class="fact-photo">
+        <img src="https://images.unsplash.com/photo-1709120395858-92f1c7c577f5?auto=format&fit=crop&w=800&q=80" alt="La letra A sobre un circuito impreso, evocando el nacimiento del término Inteligencia Artificial">
+      </div>
+      <div>
+        <span class="icon">🧠</span>
+        <span class="year">1956</span>
+        <h3>El nacimiento del término "IA"</h3>
+        <p>El concepto "Inteligencia Artificial" se acuñó en la Conferencia de Dartmouth, organizada por John McCarthy, marcando el inicio formal del campo.</p>
+      </div>
+    </div>
+    <div class="fact-card">
+      <div class="fact-photo">
+        <img src="https://images.unsplash.com/photo-1626463667906-ee4fbcf6bebd?auto=format&fit=crop&w=800&q=80" alt="Primer plano de piezas de ajedrez, en referencia a la histórica partida entre Deep Blue y Kasparov">
+      </div>
+      <div>
+        <span class="icon">♟️</span>
+        <span class="year">1997</span>
+        <h3>Deep Blue vence a un campeón mundial</h3>
+        <p>La supercomputadora de IBM derrotó al campeón de ajedrez Garry Kaspárov, un hito simbólico sobre los límites del razonamiento humano frente a la máquina.</p>
+      </div>
+    </div>
+    <div class="fact-card">
+      <div class="fact-photo">
+        <img src="https://images.unsplash.com/photo-1756908992154-c8a89f5e517f?auto=format&fit=crop&w=800&q=80" alt="Texto IA con circuitos y luces azules brillantes, representando el auge de la IA generativa">
+      </div>
+      <div>
+        <span class="icon">🎨</span>
+        <span class="year">2022–2023</span>
+        <h3>El estallido de la IA generativa</h3>
+        <p>Herramientas como ChatGPT y modelos de imagen popularizaron la IA generativa, que alcanzó una adopción poblacional más rápida que la del PC o internet.</p>
+      </div>
+    </div>
+    <div class="fact-card">
+      <div class="fact-photo">
+        <img src="https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=800&q=80" alt="Estetoscopio, símbolo del creciente rol de la IA en el diagnóstico médico">
+      </div>
+      <div>
+        <span class="icon">🩺</span>
+        <span class="year">Hoy y mañana</span>
+        <h3>De 6 a más de 200 dispositivos médicos</h3>
+        <p>La FDA pasó de aprobar 6 dispositivos médicos con IA en 2015 a más de 200 en años recientes, anticipando un papel cada vez mayor en diagnóstico y ciencia.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="pulse-divider">
+  <svg viewBox="0 0 1200 40" preserveAspectRatio="none">
+    <path class="pulse-line" d="M0,20 L1200,20"/>
+  </svg>
+</div>
+
+<!-- ================= BIBLIOGRAFIA ================= -->
+<section class="section" id="biblio">
+  <div class="section-head">
+    <div class="eyebrow">05 · Referencias</div>
+    <h2>Bibliografía (Normas APA, 7ma edición)</h2>
+  </div>
+
+  <div class="biblio-list">
+    <div class="biblio-item">
+      Gillespie, N., Lockey, S., Ward, T., Macdade, A., &amp; Hassed, G. (2025). <em>Trust, attitudes and use of artificial intelligence: A global study 2025</em>. The University of Melbourne and KPMG.
+      <span class="doi">https://doi.org/10.26188/28822919</span>
+    </div>
+    <div class="biblio-item">
+      Maslej, N., Fattorini, L., Perrault, R., Gil, Y., Parli, V., Kariuki, N., Capstick, E., Reuel, A., Brynjolfsson, E., Etchemendy, J., Ligett, K., Lyons, T., Manyika, J., Niebles, J. C., Shoham, Y., Wald, R., &amp; Clark, J. (2026). <em>The AI Index 2026 annual report</em>. Stanford Institute for Human-Centered Artificial Intelligence, Stanford University.
+      <span class="doi">https://hai.stanford.edu/ai-index/2026-ai-index-report</span>
+    </div>
+    <div class="biblio-item">
+      Organización de las Naciones Unidas para la Educación, la Ciencia y la Cultura. (2021). <em>Recomendación sobre la ética de la inteligencia artificial</em>. UNESCO.
+      <span class="doi">https://unesdoc.unesco.org/ark:/48223/pf0000379920</span>
+    </div>
+    <div class="biblio-item">
+      Floridi, L., &amp; Cowls, J. (2019). A unified framework of five principles for AI in society. <em>Harvard Data Science Review, 1</em>(1).
+      <span class="doi">https://doi.org/10.1162/99608f92.8cd550d1</span>
+    </div>
+    <div class="biblio-item">
+      Jobin, A., Ienca, M., &amp; Vayena, E. (2019). The global landscape of AI ethics guidelines. <em>Nature Machine Intelligence, 1</em>(9), 389–399.
+      <span class="doi">https://doi.org/10.1038/s42256-019-0088-2</span>
+    </div>
+    <div class="biblio-item">
+      Russell, S., &amp; Norvig, P. (2021). <em>Artificial intelligence: A modern approach</em> (4.ª ed.). Pearson.
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span class="dot">●</span> ETHICS.AI — Proyecto académico, Mecatrónica, Universidad Tecnológica Indoamérica, Ambato, Ecuador
+</footer>
+
+<script>
+  // ---------- Hero neural network canvas ----------
+  const canvas = document.getElementById('net');
+  const ctx = canvas.getContext('2d');
+  let w, h, points = [];
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function resize(){
+    w = canvas.width = canvas.offsetWidth;
+    h = canvas.height = canvas.offsetHeight;
+  }
+  function init(){
+    resize();
+    const count = Math.min(70, Math.floor(w/22));
+    points = Array.from({length:count}, () => ({
+      x: Math.random()*w, y: Math.random()*h,
+      vx: (Math.random()-0.5)*0.3, vy: (Math.random()-0.5)*0.3
+    }));
+  }
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    for(const p of points){
+      if(!reduceMotion){
+        p.x += p.vx; p.y += p.vy;
+        if(p.x<0||p.x>w) p.vx*=-1;
+        if(p.y<0||p.y>h) p.vy*=-1;
+      }
+    }
+    for(let i=0;i<points.length;i++){
+      for(let j=i+1;j<points.length;j++){
+        const dx = points[i].x-points[j].x, dy = points[i].y-points[j].y;
+        const dist = Math.sqrt(dx*dx+dy*dy);
+        if(dist < 130){
+          ctx.strokeStyle = `rgba(0,229,255,${0.14*(1-dist/130)})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(points[i].x, points[i].y);
+          ctx.lineTo(points[j].x, points[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+    for(const p of points){
+      ctx.fillStyle = 'rgba(168,85,247,.55)';
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,1.6,0,Math.PI*2);
+      ctx.fill();
+    }
+    if(!reduceMotion) requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', init);
+  init();
+  draw();
+</script>
+
+</body>
+</html>
